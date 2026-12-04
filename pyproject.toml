@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nc-watchd"
+dynamic = ["version"]
+description = "Event-driven Nextcloud sync for headless Linux: notify_push + inotify -> nextcloudcmd"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["websockets>=10"]
+classifiers = ["Operating System :: POSIX :: Linux", "Environment :: No Input/Output (Daemon)"]
+
+[project.scripts]
+nc-watchd = "nc_watchd:main"
+
+[tool.setuptools]
+py-modules = ["nc_watchd"]
+
+[tool.setuptools.dynamic]
+version = {attr = "nc_watchd.VERSION"}

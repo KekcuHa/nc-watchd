@@ -1,0 +1,47 @@
+# nc-watchd configuration — ~/.config/nc-watchd/config.toml
+# Re-read automatically when written (and on SIGHUP). Root changes apply at once;
+# [daemon] settings other than ignore lists, and changed accounts, need a restart.
+#
+# Credentials are NOT stored here: nc-watchd and nextcloudcmd (-n) both read ~/.netrc:
+#   machine cloud.example.com login alice password <app password>
+# Use an app password (Settings → Security → Devices & sessions) and chmod 600 ~/.netrc.
+
+[daemon]
+# debounce = 5          # quiet time after the last local/remote event before a sync, s
+# max_delay = 60        # but never later than this after the first event, s
+# remote_settle = 2     # pause after a push before checking etags, s
+# full_interval = 3600  # full pass of all roots every N s (0 = off); first one at start
+# workers = 3           # roots synced in parallel
+# defer = 1800          # re-check a root with an unavailable storage after N s
+# timeout = 25          # WebDAV request timeout, s
+# ignore = []           # extra file name globs whose changes do not trigger a sync
+# ignore_re = []        # path regexes, e.g. ['/\.git(/|$)']
+# nextcloudcmd = "nextcloudcmd"
+# lock_file = "~/.cache/nc-watchd.lock"
+# fix_exec = true       # restore the executable bit from the git index after a sync
+
+[accounts.home]
+url = "https://cloud.example.com"
+local_base = "~/Nextcloud"   # default local folder of a root: local_base + remote
+# user = "alice"             # optional; must match the ~/.netrc login for the host
+
+[[roots]]
+account = "home"
+remote = "/Documents"        # synced to ~/Nextcloud/Documents
+
+[[roots]]
+account = "home"
+remote = "/Projects"
+local = "~/src/projects"     # explicit local folder
+unsynced = ["build/", "Large videos/"]   # selective sync: folders to skip
+# unsynced_file = "~/.config/nc-watchd/projects.unsynced"   # one folder per line
+
+[[roots]]
+account = "home"
+remote = "/Shared/SMB archive"   # an external storage that is often unavailable
+down = 1024        # download limit, KB/s
+# up = 512         # upload limit, KB/s
+parallel = 1       # parallel transfers (OWNCLOUD_MAX_PARALLEL), default 6
+retries = 1        # nextcloudcmd --max-sync-retries, default 3
+pause = 660        # after a failed run, do not retry earlier than N s
+check = 600        # on push, check this root's etag at most once per N s

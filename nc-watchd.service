@@ -1,0 +1,21 @@
+# systemd user unit for nc-watchd.
+#   install -m755 nc_watchd.py ~/.local/bin/nc-watchd   (or: pipx install .)
+#   cp nc-watchd.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now nc-watchd
+#   loginctl enable-linger "$USER"     # keep running without a login session
+[Unit]
+Description=Nextcloud sync: notify_push + inotify -> nextcloudcmd
+After=network-online.target
+# do not loop on crashes silently: 5 failed starts in 10 min -> failed
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+ExecStart=%h/.local/bin/nc-watchd
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=30
+Nice=10
+
+[Install]
+WantedBy=default.target
